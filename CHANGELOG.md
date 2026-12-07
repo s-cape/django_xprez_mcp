@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.2 (2026-12-07)
 
 - `MCPServer(icons=...)` and `XPREZ_MCP["ICONS"]`: `serverInfo.icons` for
   clients to show next to the server (2025-11-25 spec); a `src` starting
