@@ -71,6 +71,7 @@ class MCPServer:
         *,
         version=None,
         title=None,
+        icons=None,
         instructions=None,
         authentication=None,
         permission=None,
@@ -91,6 +92,7 @@ class MCPServer:
         self._name = name
         self._version = version
         self.title = title
+        self._icons = icons
         self.instructions = instructions
         self.authentication = authentication
         self._permission = permission
@@ -124,6 +126,33 @@ class MCPServer:
     @property
     def version(self):
         return self._version or conf.get("VERSION")
+
+    @property
+    def icons(self):
+        """``serverInfo.icons``: ``MCPServer(icons=...)``, else
+        ``XPREZ_MCP["ICONS"]``; a list of ``{"src", "mimeType", "sizes",
+        "theme"}``, only ``src`` required."""
+        icons = self._icons if self._icons is not None else conf.get("ICONS")
+        for icon in icons:
+            if not isinstance(icon, dict) or not isinstance(icon.get("src"), str):
+                raise ImproperlyConfigured(
+                    f"Invalid icon {icon!r} of {self!r}: a dict with a src."
+                )
+        return icons
+
+    def get_icons(self, ctx):
+        """The icons with a ``src`` starting with ``/`` made absolute (a path
+        on this site, such as a static file)."""
+        from .views import base_url
+
+        return [
+            (
+                {**icon, "src": base_url(ctx.request) + icon["src"]}
+                if icon["src"].startswith("/") and not icon["src"].startswith("//")
+                else dict(icon)
+            )
+            for icon in self.icons
+        ]
 
     @property
     def permission(self):
@@ -502,6 +531,9 @@ class MCPServer:
         info = {"name": self.name, "version": self.version}
         if self.title:
             info["title"] = self.title
+        icons = self.get_icons(ctx)
+        if icons:
+            info["icons"] = icons
         result = {
             "protocolVersion": version,
             "capabilities": {
