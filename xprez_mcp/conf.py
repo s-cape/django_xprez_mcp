@@ -5,6 +5,7 @@ DEFAULTS = {
     # "https://example.com" when the request does not know the public origin
     "BASE_URL": None,
     "VERSION": "0.0.0",
+    "ICONS": [],
     "PERMISSION": None,
     "AUTODISCOVER": True,
     "AUTODISCOVER_MODULE": "mcp",

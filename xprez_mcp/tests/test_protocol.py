@@ -1,7 +1,8 @@
 import json
 
 from django.contrib.auth.models import Permission, User
-from django.core.exceptions import ValidationError
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.management import call_command
 from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
@@ -170,6 +171,30 @@ class InitializeTests(MCPTestCase):
             {"tools", "resources", "prompts", "completions"},
         )
         self.assertNotIn("instructions", result)
+
+    def test_icons(self):
+        icons = [
+            {"src": "/static/icon.png", "mimeType": "image/png", "sizes": ["192x192"]},
+            {"src": "https://cdn.example.com/icon.svg", "theme": "dark"},
+        ]
+        with override_settings(XPREZ_MCP={**settings.XPREZ_MCP, "ICONS": icons}):
+            info = self.result("initialize")["serverInfo"]
+        self.assertEqual(
+            info["icons"],
+            [
+                {
+                    "src": "http://testserver/static/icon.png",
+                    "mimeType": "image/png",
+                    "sizes": ["192x192"],
+                },
+                {"src": "https://cdn.example.com/icon.svg", "theme": "dark"},
+            ],
+        )
+        server = MCPServer(name="other", icons=[{"src": "//cdn.example.com/a.png"}])
+        ctx = server.get_context(None, None)
+        self.assertEqual(server.get_icons(ctx), [{"src": "//cdn.example.com/a.png"}])
+        with self.assertRaises(ImproperlyConfigured):
+            MCPServer(name="broken", icons=["/static/icon.png"]).icons
 
     def test_unknown_version_falls_back_to_newest(self):
         result = self.result("initialize", {"protocolVersion": "2030-01-01"})

@@ -632,6 +632,29 @@ apps lose their write actions in generic mode too. `server.withheld_writes` and
 the project's own: their writes are already opt-in through `actions`.
 `MCPServer.is_third_party(app_config)` can be overridden.
 
+### Server info
+
+`initialize` answers with `serverInfo`: `name` (`NAME`), `version`
+(`VERSION`), `title` and `icons`, which clients show next to the server.
+`MCPServer(title=..., icons=...)` sets them per server; `icons` defaults to
+`XPREZ_MCP["ICONS"]`:
+
+```python
+XPREZ_MCP = {
+    "ICONS": [
+        {"src": "/static/icon-192.png", "mimeType": "image/png", "sizes": ["192x192"]},
+        {"src": "https://cdn.example.com/icon.svg", "mimeType": "image/svg+xml"},
+    ],
+}
+```
+
+Each icon is a dict with `src` and optionally `mimeType`, `sizes` and
+`theme` (`"light"` or `"dark"`), passed on as they are. A `src` starting
+with `/` is a path on this site and becomes absolute (`BASE_URL`, else the
+request's origin); other values (`https://`, `data:`) stay. Icons came with
+the 2025-11-25 revision of the spec; clients of older revisions ignore the
+field.
+
 ### Several servers
 
 ```python
@@ -1327,6 +1350,7 @@ XPREZ_MCP = {
     "NAME": "django",              # serverInfo.name of the default server
     "BASE_URL": None,              # "https://example.com" behind a proxy that hides it
     "VERSION": "0.0.0",
+    "ICONS": [],                   # serverInfo.icons, see "Server info"
     "PERMISSION": None,            # required: f(ctx) -> bool, a dotted path to one, True or False
     "AUTODISCOVER": True,
     "AUTODISCOVER_MODULE": "mcp",
